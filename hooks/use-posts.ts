@@ -8,10 +8,15 @@ const INFINITE_LIST_STALE_TIME = 5 * 60_000;
 const INFINITE_LIST_GC_TIME = 15 * 60_000;
 const RECENT_HOME_LIMIT = 20;
 
-export function useInfinitePosts(userUuid?: string, search?: string) {
+export function useInfinitePosts(
+  userUuid?: string,
+  search?: string,
+  ordering?: string
+) {
   return useInfiniteQuery({
-    queryKey: queryKeys.posts.list(userUuid, search),
-    queryFn: ({ pageParam }) => getPosts(pageParam, userUuid, search),
+    queryKey: queryKeys.posts.list(userUuid, search, ordering),
+    queryFn: ({ pageParam }) =>
+      getPosts(pageParam, userUuid, search, undefined, ordering),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.next,
     staleTime: INFINITE_LIST_STALE_TIME,

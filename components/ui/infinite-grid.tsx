@@ -82,6 +82,8 @@ interface InfiniteGridProps<T> {
   errorMessage?: string;
   columns: GridColumns;
   cardAspectRatio?: number;
+  /** Width/height ratio per item; when set, items flow into a masonry layout. */
+  getItemAspectRatio?: (item: T) => number;
   scrollKey?: string;
   skeletonVariant?: "media" | "user";
   showSkeletonFooter?: boolean;
@@ -96,6 +98,7 @@ interface VirtualizedRowsProps<T> {
   columnCount: number;
   scrollMargin: number;
   cardAspectRatio?: number;
+  getItemAspectRatio?: (item: T) => number;
   scrollKey: string;
   restoreState: SavedGridScrollState | null;
   hasNextPage: boolean;
@@ -114,6 +117,7 @@ function VirtualizedRows<T>({
   columnCount,
   scrollMargin,
   cardAspectRatio,
+  getItemAspectRatio,
   scrollKey,
   restoreState,
   hasNextPage,
@@ -122,7 +126,15 @@ function VirtualizedRows<T>({
   fetchNextPage,
   onSettled,
 }: VirtualizedRowsProps<T>) {
+  // Masonry virtualizes single items across `columnCount` lanes; the default
+  // grid virtualizes whole rows in one lane.
+  const isMasonry = getItemAspectRatio !== undefined;
   const rowCount = Math.ceil(items.length / columnCount);
+  const count = isMasonry ? items.length : rowCount;
+  const cardWidth = Math.max(
+    0,
+    (width - GAP_PX * Math.max(0, columnCount - 1)) / columnCount
+  );
   const estimatedRowHeight = computeEstimatedRowHeight(
     width,
     columnCount,
@@ -130,9 +142,15 @@ function VirtualizedRows<T>({
   );
 
   const estimateSize = useCallback(
-    (index: number) =>
-      index === rowCount - 1 ? estimatedRowHeight : estimatedRowHeight + GAP_PX,
-    [estimatedRowHeight, rowCount]
+    (index: number) => {
+      if (getItemAspectRatio) {
+        return cardWidth / getItemAspectRatio(items[index]) + GAP_PX;
+      }
+      return index === rowCount - 1
+        ? estimatedRowHeight
+        : estimatedRowHeight + GAP_PX;
+    },
+    [getItemAspectRatio, items, cardWidth, estimatedRowHeight, rowCount]
   );
 
   const [initialRestore] = useState(() => {
@@ -147,9 +165,10 @@ function VirtualizedRows<T>({
   });
 
   const rowVirtualizer = useWindowVirtualizer({
-    count: rowCount,
+    count,
     estimateSize,
-    overscan: OVERSCAN_ROWS,
+    lanes: isMasonry ? columnCount : 1,
+    overscan: isMasonry ? OVERSCAN_ROWS * columnCount : OVERSCAN_ROWS,
     scrollMargin,
     initialOffset: initialRestore?.offset,
     initialMeasurementsCache: initialRestore?.measurementsCache,
@@ -169,7 +188,8 @@ function VirtualizedRows<T>({
     ) {
       return;
     }
-    if (lastVirtualIndex >= rowCount - PREFETCH_ROW_BUFFER) {
+    const itemsPerRow = isMasonry ? columnCount : 1;
+    if (lastVirtualIndex >= count - PREFETCH_ROW_BUFFER * itemsPerRow) {
       fetchNextPage();
     }
   }, [
@@ -177,7 +197,9 @@ function VirtualizedRows<T>({
     isFetchingNextPage,
     isError,
     lastVirtualIndex,
-    rowCount,
+    count,
+    isMasonry,
+    columnCount,
     fetchNextPage,
   ]);
 
@@ -291,7 +313,24 @@ function VirtualizedRows<T>({
 
   return (
     <div ref={attachContainer} className="relative">
-      {virtualItems.map((virtualRow) => {
+      {isMasonry &&
+        virtualItems.map((virtualItem) => (
+          // The virtualizer writes the vertical transform; the lane sets `left`.
+          <div
+            key={virtualItem.key}
+            data-index={virtualItem.index}
+            ref={measureRow}
+            className="absolute top-0 min-w-0 pb-4"
+            style={{
+              left: virtualItem.lane * (cardWidth + GAP_PX),
+              width: cardWidth,
+              contain: "layout style",
+            }}
+          >
+            {renderItem(items[virtualItem.index])}
+          </div>
+        ))}
+      {!isMasonry && virtualItems.map((virtualRow) => {
         const start = virtualRow.index * columnCount;
         const rowItems = items.slice(start, start + columnCount);
         const isLastRow = virtualRow.index === rowCount - 1;
@@ -323,6 +362,7 @@ interface VirtualizedGridBodyProps<T> {
   getKey: (item: T) => string;
   columns: GridColumns;
   cardAspectRatio?: number;
+  getItemAspectRatio?: (item: T) => number;
   scrollKey: string;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
@@ -337,6 +377,7 @@ function VirtualizedGridBody<T>({
   getKey,
   columns,
   cardAspectRatio,
+  getItemAspectRatio,
   scrollKey,
   hasNextPage,
   isFetchingNextPage,
@@ -428,6 +469,7 @@ function VirtualizedGridBody<T>({
           columnCount={metrics.columnCount}
           scrollMargin={metrics.scrollMargin}
           cardAspectRatio={cardAspectRatio}
+          getItemAspectRatio={getItemAspectRatio}
           scrollKey={scrollKey}
           restoreState={restoreState}
           hasNextPage={hasNextPage}
@@ -463,6 +505,7 @@ export function InfiniteGrid<T>({
   errorMessage,
   columns,
   cardAspectRatio,
+  getItemAspectRatio,
   scrollKey,
   skeletonVariant = "media",
   showSkeletonFooter = false,
@@ -516,6 +559,7 @@ export function InfiniteGrid<T>({
         getKey={getKey}
         columns={columns}
         cardAspectRatio={cardAspectRatio}
+        getItemAspectRatio={getItemAspectRatio}
         scrollKey={effectiveScrollKey}
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}

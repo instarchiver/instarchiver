@@ -5,7 +5,8 @@ export function getPosts(
   cursorUrl?: string | null,
   userUuid?: string,
   search?: string,
-  pageSize = 60
+  pageSize = 60,
+  ordering?: string
 ) {
   const url =
     cursorUrl ??
@@ -13,6 +14,7 @@ export function getPosts(
       page_size: String(pageSize),
       user: userUuid,
       search: search || undefined,
+      ordering: ordering || undefined,
     });
   return fetchJson<Paginated<Post>>(url);
 }

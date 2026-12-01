@@ -12,7 +12,7 @@ import { UserProfileHeader } from "@/components/users/user-profile-header";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { InfiniteGrid } from "@/components/ui/infinite-grid";
 import { COLUMNS_2_3_4_5, COLUMNS_3_4_5 } from "@/components/ui/grid-columns";
-import { PostCard } from "@/components/posts/post-card";
+import { getPostAspectRatio, PostCard } from "@/components/posts/post-card";
 import { StoryCard } from "@/components/stories/story-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -67,7 +67,12 @@ function UserPostsPanel({
   );
 
   const getPostKey = useCallback((post: Post) => post.id, []);
-  const renderPostItem = useCallback((post: Post) => <PostCard post={post} />, []);
+  const renderPostItem = useCallback(
+    (post: Post) => (
+      <PostCard post={post} aspectRatio={getPostAspectRatio(post)} />
+    ),
+    []
+  );
   const handleRetryPosts = useCallback(() => {
     void postsQuery.refetch();
   }, [postsQuery]);
@@ -93,6 +98,7 @@ function UserPostsPanel({
       errorMessage="Couldn't load this user's posts."
       columns={COLUMNS_2_3_4_5}
       cardAspectRatio={1}
+      getItemAspectRatio={getPostAspectRatio}
       showSkeletonFooter={false}
       scrollKey={`user:${uuid}:posts`}
     />
