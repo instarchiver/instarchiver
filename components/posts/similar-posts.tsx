@@ -6,7 +6,7 @@ import { useSimilarPosts } from "@/hooks/use-posts";
 import { InfiniteGrid } from "@/components/ui/infinite-grid";
 import { COLUMNS_2_3_4_5 } from "@/components/ui/grid-columns";
 import type { Post } from "@/lib/api/types";
-import { PostCard } from "./post-card";
+import { getPostAspectRatio, PostCard } from "./post-card";
 
 export function SimilarPosts({ postId }: { postId: string }) {
   const {
@@ -27,7 +27,12 @@ export function SimilarPosts({ postId }: { postId: string }) {
     [data?.pages, postId]
   );
   const getKey = useCallback((post: Post) => post.id, []);
-  const renderItem = useCallback((post: Post) => <PostCard post={post} />, []);
+  const renderItem = useCallback(
+    (post: Post) => (
+      <PostCard post={post} aspectRatio={getPostAspectRatio(post)} />
+    ),
+    []
+  );
   const handleRetry = useCallback(() => {
     void refetch();
   }, [refetch]);
@@ -76,6 +81,7 @@ export function SimilarPosts({ postId }: { postId: string }) {
             showSkeletonFooter={false}
             columns={COLUMNS_2_3_4_5}
             cardAspectRatio={1}
+            getItemAspectRatio={getPostAspectRatio}
             scrollKey={`similar:post:${postId}`}
           />
         )}

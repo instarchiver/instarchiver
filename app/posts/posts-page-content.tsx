@@ -8,7 +8,7 @@ import { useSearchParamState } from "@/components/hooks/use-search-param-state";
 import { InfiniteGrid } from "@/components/ui/infinite-grid";
 import { COLUMNS_2_3_4_5 } from "@/components/ui/grid-columns";
 import { SearchInput } from "@/components/ui/search-input";
-import { PostCard } from "@/components/posts/post-card";
+import { getPostAspectRatio, PostCard } from "@/components/posts/post-card";
 import {
   DEFAULT_POST_ORDERING,
   PostSortSelect,
@@ -41,7 +41,12 @@ export function PostsPageContent() {
   const scrollKey = `/posts?q=${trimmedSearch}&ordering=${ordering}`;
 
   const getKey = useCallback((post: Post) => post.id, []);
-  const renderItem = useCallback((post: Post) => <PostCard post={post} />, []);
+  const renderItem = useCallback(
+    (post: Post) => (
+      <PostCard post={post} aspectRatio={getPostAspectRatio(post)} />
+    ),
+    []
+  );
   const handleRetry = useCallback(() => {
     void refetch();
   }, [refetch]);
@@ -106,6 +111,7 @@ export function PostsPageContent() {
           showSkeletonFooter={false}
           columns={COLUMNS_2_3_4_5}
           cardAspectRatio={1}
+          getItemAspectRatio={getPostAspectRatio}
           scrollKey={scrollKey}
         />
       </div>
