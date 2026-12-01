@@ -9,10 +9,11 @@ import { getPosts } from "@/lib/api/posts";
 import { queryKeys } from "@/lib/query-keys";
 import { CardSkeletonGrid } from "@/components/ui/skeleton";
 import { COLUMNS_2_3_4_5 } from "@/components/ui/grid-columns";
+import { DEFAULT_POST_ORDERING } from "@/components/posts/post-sort-select";
 import { PostsPageContent } from "./posts-page-content";
 
 interface PostsPageProps {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; ordering?: string }>;
 }
 
 export async function generateMetadata({
@@ -35,8 +36,9 @@ function PostsPageFallback() {
       <p className="mt-1 text-sm text-muted-foreground">
         Every archived post, from every user.
       </p>
-      <div className="mt-6 max-w-sm">
-        <div className="min-h-11 animate-pulse rounded-lg border border-input bg-card motion-reduce:animate-none" />
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="min-h-11 w-full animate-pulse rounded-lg border border-input bg-card motion-reduce:animate-none sm:max-w-sm sm:flex-1" />
+        <div className="min-h-11 w-full animate-pulse rounded-lg border border-input bg-card motion-reduce:animate-none sm:w-44" />
       </div>
       <div className="mt-8">
         <CardSkeletonGrid columns={COLUMNS_2_3_4_5} showFooter={false} />
@@ -48,12 +50,17 @@ function PostsPageFallback() {
 export default async function PostsPage({ searchParams }: PostsPageProps) {
   const params = await searchParams;
   const search = typeof params.q === "string" ? params.q : "";
+  const ordering =
+    typeof params.ordering === "string" && params.ordering
+      ? params.ordering
+      : DEFAULT_POST_ORDERING;
 
   const queryClient = new QueryClient();
   try {
     await queryClient.prefetchInfiniteQuery({
-      queryKey: queryKeys.posts.list(undefined, search),
-      queryFn: ({ pageParam }) => getPosts(pageParam, undefined, search),
+      queryKey: queryKeys.posts.list(undefined, search, ordering),
+      queryFn: ({ pageParam }) =>
+        getPosts(pageParam, undefined, search, undefined, ordering),
       initialPageParam: null as string | null,
     });
   } catch (error) {

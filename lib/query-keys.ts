@@ -11,8 +11,14 @@ export const queryKeys = {
     history: (uuid: string) => ["users", "history", uuid] as const,
   },
   posts: {
-    list: (userUuid?: string, search?: string) =>
-      ["posts", "list", userUuid ?? null, search?.trim() || null] as const,
+    list: (userUuid?: string, search?: string, ordering?: string) =>
+      [
+        "posts",
+        "list",
+        userUuid ?? null,
+        search?.trim() || null,
+        ordering || null,
+      ] as const,
     recent: () => ["posts", "recent"] as const,
     detail: (id: string) => ["posts", "detail", id] as const,
     similar: (id: string) => ["posts", "similar", id] as const,
