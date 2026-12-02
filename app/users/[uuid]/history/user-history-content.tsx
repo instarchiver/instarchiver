@@ -7,7 +7,6 @@ import { useInfiniteUserHistory, useUser } from "@/hooks/use-users";
 import { ApiError } from "@/lib/api/client";
 import { formatDay } from "@/lib/format";
 import { diffSnapshots } from "@/lib/history-diff";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { Avatar } from "@/components/users/avatar";
 import { HistoryTimeline } from "@/components/users/history/history-timeline";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -177,12 +176,6 @@ export function UserHistoryContent({ uuid }: { uuid: string }) {
             </Link>
           </section>
         )}
-
-        <AdSlot
-          variant="leaderboard"
-          className="mb-8"
-          enabled={entries.length > 0}
-        />
 
         <HistoryTimeline
           entries={entries}

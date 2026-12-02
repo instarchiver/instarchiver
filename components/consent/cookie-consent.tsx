@@ -109,7 +109,7 @@ export function CookieConsentProvider({
               </p>
               <p className="text-sm leading-5 text-muted-foreground">
                 Instarchiver uses essential storage for your theme and session,
-                plus optional cookies for Google Analytics and Google AdSense.
+                plus optional cookies for Google Analytics.
                 See our{" "}
                 <Link
                   href="/privacy"
@@ -145,27 +145,6 @@ export function CookieConsentProvider({
                   />
                 </label>
 
-                <label className="flex cursor-pointer items-start justify-between gap-3 border-t border-border py-1 pt-2">
-                  <span className="text-sm">
-                    <span className="block font-medium text-foreground">
-                      Advertising
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      Allows Google AdSense to serve and personalize ads.
-                    </span>
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={draft.advertising}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        advertising: e.target.checked,
-                      }))
-                    }
-                    className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-                  />
-                </label>
               </div>
             )}
 
@@ -194,7 +173,7 @@ export function CookieConsentProvider({
               <button
                 type="button"
                 onClick={() =>
-                  savePreferences({ analytics: false, advertising: false })
+                  savePreferences({ analytics: false })
                 }
                 className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
@@ -203,7 +182,7 @@ export function CookieConsentProvider({
               <button
                 type="button"
                 onClick={() =>
-                  savePreferences({ analytics: true, advertising: true })
+                  savePreferences({ analytics: true })
                 }
                 className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >

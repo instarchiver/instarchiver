@@ -7,6 +7,8 @@ import {
 } from "@tanstack/react-query";
 import {
   ArrowRight,
+  ArrowUpRight,
+  GoogleChromeLogo,
   GridFour,
   CirclesFour,
   UsersThree,
@@ -14,9 +16,9 @@ import {
 import { getPosts } from "@/lib/api/posts";
 import { getStatistics } from "@/lib/api/stats";
 import { getStories } from "@/lib/api/stories";
+import { CHROME_EXTENSION_URL } from "@/lib/extension";
 import { queryKeys } from "@/lib/query-keys";
 import {
-  HomeMidAdSlot,
   HomeSearchForm,
   HomeStatsErrorNotice,
   RecentPosts,
@@ -93,6 +95,39 @@ export default async function Home() {
           <HomeSearchForm />
         </div>
 
+        <section
+          aria-labelledby="extension-heading"
+          className="mt-10 flex flex-col gap-5 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:mt-12 sm:p-8"
+        >
+          <div className="flex gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-muted text-accent">
+              <GoogleChromeLogo size={22} weight="bold" aria-hidden="true" />
+            </span>
+            <div className="max-w-xl">
+              <h2
+                id="extension-heading"
+                className="text-lg font-semibold text-foreground"
+              >
+                Archive posts from Instagram
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                The Instarchiver Chrome extension adds an Archive button to
+                posts on instagram.com. Save photos, videos, carousels and
+                reels to your account so you can still open them after
+                they&apos;re deleted.
+              </p>
+            </div>
+          </div>
+          <a
+            href={CHROME_EXTENSION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Add to Chrome <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </section>
+
         {/* Phones >= 360px get three compact tiles so recent media starts above the fold. */}
         <div className="mt-10 grid grid-cols-1 gap-3 min-[360px]:grid-cols-3 sm:mt-12 sm:gap-4">
           {SECTIONS.map(({ href, label, description, icon: Icon, statKey }) => (
@@ -126,7 +161,6 @@ export default async function Home() {
         <HomeStatsErrorNotice />
 
         <RecentStories />
-        <HomeMidAdSlot />
         <RecentPosts />
 
         <section

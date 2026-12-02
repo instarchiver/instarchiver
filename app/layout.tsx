@@ -7,7 +7,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { SITE_URL } from "@/lib/api/client";
-import { ADSENSE_CLIENT_ID, CONSENT_STORAGE_KEY } from "@/lib/consent";
+import { CONSENT_STORAGE_KEY } from "@/lib/consent";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const geistSans = Geist({
@@ -25,7 +25,6 @@ export const metadata: Metadata = {
     "Instarchiver keeps a searchable archive of Instagram profiles, stories, and posts, including profile history over time.",
   openGraph: { siteName: "Instarchiver", type: "website" },
   twitter: { card: "summary_large_image" },
-  other: { "google-adsense-account": ADSENSE_CLIENT_ID },
 };
 
 export default function RootLayout({
@@ -76,11 +75,8 @@ export default function RootLayout({
               var rawConsent = window.localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)});
               if (rawConsent) {
                 var savedConsent = JSON.parse(rawConsent);
-                if (savedConsent && typeof savedConsent.analytics === 'boolean' && typeof savedConsent.advertising === 'boolean') {
+                if (savedConsent && typeof savedConsent.analytics === 'boolean') {
                   defaultConsent.analytics_storage = savedConsent.analytics ? 'granted' : 'denied';
-                  defaultConsent.ad_storage = savedConsent.advertising ? 'granted' : 'denied';
-                  defaultConsent.ad_user_data = savedConsent.advertising ? 'granted' : 'denied';
-                  defaultConsent.ad_personalization = savedConsent.advertising ? 'granted' : 'denied';
                 }
               }
             } catch (e) {}
@@ -99,15 +95,6 @@ export default function RootLayout({
             gtag('config', 'G-6CJW2BM9NS');
           `}
         </Script>
-        {ADSENSE_CLIENT_ID && (
-          <Script
-            id="google-adsense"
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
-        )}
       </body>
     </html>
   );

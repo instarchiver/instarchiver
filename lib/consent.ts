@@ -1,24 +1,9 @@
-export const ADSENSE_CLIENT_ID =
-  process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim() ||
-  "ca-pub-3865845660755241";
-
-export function getAdsensePublisherId(): string {
-  const explicit = process.env.ADSENSE_PUBLISHER_ID?.trim();
-  if (explicit) return explicit;
-  if (!ADSENSE_CLIENT_ID) return "";
-  return ADSENSE_CLIENT_ID.startsWith("ca-")
-    ? ADSENSE_CLIENT_ID.slice(3)
-    : ADSENSE_CLIENT_ID;
-}
-
 export interface ConsentPreferences {
   analytics: boolean;
-  advertising: boolean;
 }
 
 export const DEFAULT_CONSENT: ConsentPreferences = {
   analytics: false,
-  advertising: false,
 };
 
 export const CONSENT_STORAGE_KEY = "instarchiver.consent";
@@ -37,14 +22,8 @@ export function parseConsentSnapshot(
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<ConsentPreferences>;
-    if (
-      typeof parsed.analytics === "boolean" &&
-      typeof parsed.advertising === "boolean"
-    ) {
-      return {
-        analytics: parsed.analytics,
-        advertising: parsed.advertising,
-      };
+    if (typeof parsed.analytics === "boolean") {
+      return { analytics: parsed.analytics };
     }
   } catch {
     // Ignore storage or JSON errors and treat consent as undecided.
@@ -96,9 +75,6 @@ export function updateGtagConsent(prefs: ConsentPreferences): void {
     return;
   }
   window.gtag("consent", "update", {
-    ad_storage: prefs.advertising ? "granted" : "denied",
-    ad_user_data: prefs.advertising ? "granted" : "denied",
-    ad_personalization: prefs.advertising ? "granted" : "denied",
     analytics_storage: prefs.analytics ? "granted" : "denied",
   });
 }
