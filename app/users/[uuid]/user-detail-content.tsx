@@ -9,7 +9,6 @@ import { useInfinitePosts } from "@/hooks/use-posts";
 import { useInfiniteStories } from "@/hooks/use-stories";
 import { ApiError } from "@/lib/api/client";
 import { UserProfileHeader } from "@/components/users/user-profile-header";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { InfiniteGrid } from "@/components/ui/infinite-grid";
 import { COLUMNS_2_3_4_5, COLUMNS_3_4_5 } from "@/components/ui/grid-columns";
 import { getPostAspectRatio, PostCard } from "@/components/posts/post-card";
@@ -238,8 +237,6 @@ function UserDetail({ uuid }: { uuid: string }) {
           Request profile or content removal
         </Link>
       </div>
-
-      <AdSlot variant="leaderboard" className="mt-6" enabled={Boolean(user)} />
 
       <div
         role="tablist"

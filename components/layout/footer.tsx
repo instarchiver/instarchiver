@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/consent/cookie-consent";
+import { CHROME_EXTENSION_URL } from "@/lib/extension";
 
 const FOOTER_LINKS = [
   { href: "/about", label: "About" },
@@ -26,6 +27,14 @@ export function Footer() {
                 {label}
               </Link>
             ))}
+            <a
+              href={CHROME_EXTENSION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={FOOTER_ITEM_CLASS}
+            >
+              Chrome Extension
+            </a>
             <CookiePreferencesButton className={`${FOOTER_ITEM_CLASS} cursor-pointer`} />
           </nav>
           <a

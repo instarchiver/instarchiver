@@ -3,21 +3,27 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight, GridFour } from "@phosphor-icons/react";
 import { useStatistics } from "@/hooks/use-stats";
 import { useRecentPosts } from "@/hooks/use-posts";
 import { useRecentStories } from "@/hooks/use-stories";
-import type { SiteStatistics } from "@/lib/api/types";
+import type { Post, SiteStatistics } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
-import { PostCard } from "@/components/posts/post-card";
+import { getPostAspectRatio, PostCard } from "@/components/posts/post-card";
+import { InfiniteGrid } from "@/components/ui/infinite-grid";
 import { StoryCard } from "@/components/stories/story-card";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { ErrorState } from "@/components/ui/error-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { CardSkeletonGrid, Skeleton } from "@/components/ui/skeleton";
 import { COLUMNS_2_3_4_5 } from "@/components/ui/grid-columns";
 
 const RECENT_LIMIT = 20;
+
+const noop = () => {};
+const getPostKey = (post: Post) => post.id;
+const renderMasonryPost = (post: Post) => (
+  <PostCard post={post} aspectRatio={getPostAspectRatio(post)} />
+);
 
 export function HomeSearchForm() {
   const router = useRouter();
@@ -111,6 +117,7 @@ function RecentSection({
   errorMessage,
   onRetry,
   skeletonAspectClass,
+  masonry = false,
   children,
 }: {
   title: string;
@@ -120,6 +127,8 @@ function RecentSection({
   errorMessage: string;
   onRetry: () => void;
   skeletonAspectClass: string;
+  /** Children lay themselves out (e.g. a masonry InfiniteGrid). */
+  masonry?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -146,6 +155,8 @@ function RecentSection({
         <div className="mt-6">
           <ErrorState message={errorMessage} onRetry={onRetry} />
         </div>
+      ) : masonry ? (
+        <div className="mt-6">{children}</div>
       ) : (
         <div className={`mt-6 grid gap-4 ${COLUMNS_2_3_4_5.className}`}>
           {children}
@@ -193,24 +204,25 @@ export function RecentPosts() {
       errorMessage="Couldn't load recently archived posts."
       onRetry={() => void refetch()}
       skeletonAspectClass="aspect-square"
+      masonry
     >
-      {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
-      ))}
+      <InfiniteGrid
+        items={posts}
+        getKey={getPostKey}
+        renderItem={renderMasonryPost}
+        hasNextPage={false}
+        isFetchingNextPage={false}
+        fetchNextPage={noop}
+        isLoading={false}
+        isError={false}
+        onRetry={noop}
+        emptyIcon={GridFour}
+        emptyTitle="No posts archived yet"
+        columns={COLUMNS_2_3_4_5}
+        cardAspectRatio={1}
+        getItemAspectRatio={getPostAspectRatio}
+        scrollKey="home:recent-posts"
+      />
     </RecentSection>
   );
-}
-
-export function HomeMidAdSlot() {
-  const stories = useRecentStories();
-  const posts = useRecentPosts();
-  const hasBothSections =
-    !stories.isLoading &&
-    !posts.isLoading &&
-    !stories.isError &&
-    !posts.isError &&
-    (stories.data?.results.length ?? 0) > 0 &&
-    (posts.data?.results.length ?? 0) > 0;
-
-  return <AdSlot variant="leaderboard" className="mt-10" enabled={hasBothSections} />;
 }

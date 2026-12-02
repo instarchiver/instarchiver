@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Instarchiver handles analytics, advertising cookies, Google Sign-In via Firebase Authentication, browser storage, and public archive data.",
+    "How Instarchiver handles analytics cookies, Google Sign-In via Firebase Authentication, browser storage, and public archive data.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
           </h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Instarchiver uses local browser storage and cookies for essential
-            site functionality and, where permitted, analytics and advertising:
+            site functionality and, where permitted, analytics:
           </p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
             <li>
@@ -91,7 +91,7 @@ export default function PrivacyPage() {
               <span className="font-medium text-foreground">
                 Cookie consent state:
               </span>{" "}
-              Your analytics and advertising consent choices are stored locally
+              Your analytics consent choice is stored locally
               so your preferences persist across visits. You can update them at
               any time from the &ldquo;Cookie preferences&rdquo; button in the
               site footer.
@@ -116,56 +116,13 @@ export default function PrivacyPage() {
 
         <section className="rounded-xl border border-border bg-card p-6">
           <h2 className="text-lg font-semibold text-foreground">
-            5. Google AdSense and advertising cookies
-          </h2>
-          <div className="mt-3 space-y-3 text-sm leading-6 text-muted-foreground">
-            <p>
-              Instarchiver uses or may use Google AdSense to display
-              advertisements. Third-party vendors, including Google, use cookies
-              (such as the DoubleClick / DART cookie) to serve ads based on a
-              visitor&apos;s prior visits to Instarchiver or other websites on
-              the internet.
-            </p>
-            <p>
-              Depending on your region and consent settings, Google may serve
-              either personalized ads or non-personalized ads. Personalized
-              advertising is only enabled when you grant advertising consent.
-            </p>
-            <p>
-              You may opt out of personalized advertising by visiting{" "}
-              <a
-                href="https://adssettings.google.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={LINK_CLASS}
-              >
-                Google Ads Settings
-              </a>
-              . You can also opt out of third-party vendors&apos; use of cookies
-              for personalized advertising by visiting{" "}
-              <a
-                href="https://www.aboutads.info/choices/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={LINK_CLASS}
-              >
-                aboutads.info/choices
-              </a>
-              , or adjust your consent choices on Instarchiver using the
-              &ldquo;Cookie preferences&rdquo; link in the footer.
-            </p>
-          </div>
-        </section>
-
-        <section className="rounded-xl border border-border bg-card p-6">
-          <h2 className="text-lg font-semibold text-foreground">
-            6. Your rights and contact
+            5. Your rights and contact
           </h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Depending on your jurisdiction (including the EEA, UK, and
             California), you may have rights to access, correct, or delete
             personal data associated with your signed-in account, or to withdraw
-            consent for analytics and advertising cookies.
+            consent for analytics cookies.
           </p>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             For privacy questions or data deletion requests, email{" "}

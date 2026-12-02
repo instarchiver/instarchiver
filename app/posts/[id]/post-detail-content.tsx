@@ -7,7 +7,6 @@ import { usePost } from "@/hooks/use-posts";
 import { ApiError } from "@/lib/api/client";
 import { PostCarousel } from "@/components/posts/post-carousel";
 import { SimilarPosts } from "@/components/posts/similar-posts";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { Avatar } from "@/components/users/avatar";
 import { PrivateBadge, VerifiedBadge } from "@/components/users/verified-badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -216,8 +215,6 @@ export function PostDetailContent({ id }: { id: string }) {
           </div>
         </div>
       </div>
-
-      <AdSlot variant="leaderboard" className="mt-10" enabled={Boolean(post)} />
 
       <SimilarPosts postId={id} />
     </div>
